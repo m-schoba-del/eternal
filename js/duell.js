@@ -2,7 +2,7 @@
 // ===== Live-Duell: zwei Handys, drei Teams, wer zwei Kämpfe gewinnt, siegt =====
 // Der Gastgeber (wirt) rechnet den Kampf. Nach jeder Entscheidung schickt er Ereignisse und Stand (p1-0, p1-1 …), der Gast schickt seine Züge (a1-0 …).
 // Kein Eintrag wird je überschrieben, darum gibt es keine Verwechslung, auch wenn das Netz hakt.
-const DUK=1395,DUL=50,DUZ=30,DV=1,DUEL_AB=4;
+const DUK=1395,DUL=50,DUZ=30,DV=2,DUEL_AB=4;
 const DWORT='WOLF FUCHS ADLER TITAN DRACHE EULE LUCHS OTTER RABE HIRSCH FALKE BIBER DACHS IGEL PANTER KRAKE'.split(' ');
 const Du={z:null,wahl:[0,0],
  // ---- Daten ----
@@ -15,8 +15,8 @@ const Du={z:null,wahl:[0,0],
   return{k,l:DUL,star:leg?5:3,g:{kralle:3,panzer:3,feder:3},p:{},t:{atk:10,hp:10,spd:10,w:{}},a:[2,2,2,2,2],s,le,am:[null,null],fr:0,mu:DUMU[k]||1,nm:esc(q.nm).slice(0,12)||undefined,sch:q.sch?1:0}},
  karte(k){const c=S.k[k];return c?{k,s:c.s,nm:c.nm,sch:huO(k)?1:0}:{k,s:[1,2,3]}},
  teams(){const p=this.pool(),g=new Set;return this.ich().t.map(t=>t.filter(k=>p.includes(k)&&!g.has(k)&&g.add(k)))},
- fertig(){const t=this.teams();return t.every(x=>x.length===3&&x.filter(k=>KIT[k].leg).length<2)},
- vorschlag(){const st=k=>S.k[k]?power(S.k[k]):0,p=this.pool().sort((a,b)=>st(b)-st(a)),T=[[],[],[]],frei=p.filter(k=>!KIT[k].leg),ro=k=>KIT[k].r;p.filter(k=>KIT[k].leg).slice(0,3).forEach((k,i)=>T[i].push(k));
+ fertig(){const t=this.teams();return t.every(x=>x.length===3&&legG(x))},
+ vorschlag(){const st=k=>S.k[k]?power(S.k[k]):0,p=this.pool().sort((a,b)=>st(b)-st(a)),T=[[],[],[]],frei=p.filter(k=>!KIT[k].leg),ro=k=>KIT[k].r;p.filter(k=>KIT[k].leg&&!istStern(k)).slice(0,3).forEach((k,i)=>T[i].push(k));p.filter(istStern).slice(0,3).forEach((k,i)=>T[i].push(k));
   for(const R of['Heiler','Beschützer',0,0,0])for(const t of T){if(t.length>2||!frei.length||R&&t.some(q=>ro(q)===R))continue;const ne=k=>!t.some(q=>elOf(q)===elOf(k));let i=frei.findIndex(k=>(!R||ro(k)===R)&&ne(k));if(i<0)i=frei.findIndex(k=>R?ro(k)===R:1);if(i>=0)t.push(frei.splice(i,1)[0])}this.ich().t=T;save()},
  // ---- Raum im Netz ----
  pf(id,c){return'duell/'+(c||this.z.code)+'/d/'+id},
@@ -35,7 +35,7 @@ const Du={z:null,wahl:[0,0],
  merk(an){const Z=this.z;try{if(an&&Z)localStorage.setItem('eternal_duell',JSON.stringify({c:Z.code,r:Z.rolle,k:Z.k,nr:Z.nr,s:Z.s,g:Z.gegner||null,m:Z.mein,t:Date.now()}));else localStorage.removeItem('eternal_duell')}catch(e){}},
  alt(){try{const m=JSON.parse(localStorage.getItem('eternal_duell')||'null');return m&&Date.now()-m.t<(m.g?100e3:18e5)?m:null}catch(e){return null}},
  meins(){return{v:DV,n:S.nam||'Spieler',t:this.teams().map(t=>t.map(k=>this.karte(k)))}},
- pruef(d){if(!d||d.v!==DV)throw Error('version');const T=d.t.map(t=>t.slice(0,3).map(q=>this.mk(q))),a=T.flat().map(c=>c.k);if(T.length!==3||T.some(t=>t.length!==3||t.filter(c=>KIT[c.k].leg).length>1)||new Set(a).size!==9)throw Error('team');return{n:esc(d.n).trim().slice(0,14)||'Gegner',t:T}},
+ pruef(d){if(!d||d.v!==DV)throw Error('version');const T=d.t.map(t=>t.slice(0,3).map(q=>this.mk(q))),a=T.flat().map(c=>c.k);if(T.length!==3||T.some(t=>t.length!==3||!legG(t.map(c=>c.k)))||new Set(a).size!==9)throw Error('team');return{n:esc(d.n).trim().slice(0,14)||'Gegner',t:T}},
  // ---- Ablauf ----
  async auf(){if(!this.bereit())return;this.lad='Raum wird geöffnet …';UI.re();const m=this.meins();let c;try{for(let i=0;i<6;i++){const r=crypto.getRandomValues(new Uint8Array(5));c=DWORT[r[0]%DWORT.length]+'-'+[1,2,3,4].map(j=>2+r[j]%8).join('');if(await this.leg('wirt',m,c))break;c=0}if(!c)throw{code:'netz'}}catch(e){this.lad='';this.f=this.fehlT(e);UI.re();return}
   this.lad='';this.z={code:c,rolle:'wirt',k:1,nr:-1,s:[0,0],mein:m};this.merk(1);this.lobby()},
@@ -83,7 +83,7 @@ const Du={z:null,wahl:[0,0],
   setTimeout(()=>{if(this.z===Z&&!Z.aus)fade(()=>{if(this.z!==Z||Z.aus)return;K.quit();K.start(DUK)})},6500)},
  ende(r,g){const Z=this.z;if(!Z||Z.aus)return;this.leg('ende',{r,g}).then(n=>{if(!n)return this.lies('ende')}).catch(()=>{});if(r)this.schluss(r===Z.rolle,g==='weg'?'weg':'ich')},
  schluss(win,g){const Z=this.z;if(!Z||Z.aus)return;Z.aus=1;this.merk(0);K.res=null;waits.length=0;Cam.x=null;document.body.classList.remove('cine');if(K.f)K.f.over=K.f.over||'x';while(UI.mq.length)UI.closeM();
-  const d=this.ich(),fund=[];d[win?'s':'v']++;const n=Z.B?Z.B.n:'Gegner',G=d.g[n]||(d.g[n]=[0,0]);G[win?0:1]++;const L=Object.keys(d.g);if(L.length>20)delete d.g[L[0]];if(d.d!==TAG()){d.d=TAG();d.n=0}if(d.n<3&&(Z.s[0]+Z.s[1]>0)){d.n++;const st=win?60:25;S.staub+=st;fund.push([STB(38),`+${st} Sternenstaub`])}save();
+  const d=this.ich(),fund=[];d[win?'s':'v']++;const n=Z.B?Z.B.n:'Gegner',G=d.g[n]||(d.g[n]=[0,0]);G[win?0:1]++;const L=Object.keys(d.g);if(L.length>20)delete d.g[L[0]];if(d.d!==TAG()){d.d=TAG();d.n=0}if(d.n<3&&(Z.s[0]+Z.s[1]>0)){d.n++;const st=win?60:25;S.staub+=st;fund.push([STB(38),`+${st} Sternenstaub`]);const di=frei('stern')?diaG(win?2:1,''):0;if(di)fund.push([DIAI(38),`+${di} ${di>1?'Diamanten':'Diamant'}`])}save();
   if(!K.on){this.z=null;UI.toast(win?`${n} hat das Duell verlassen.`:'Das Duell ist vorbei.');if(UI.cur)UI.re();return}
   AU.mode=win?'sieg':'still';if(win){FX.confetti(0,2,1.5,90);for(const u of K.f.al(0)){const b=Bild.g(u);if(b){Bild.rest(b);b.w.play('jubel',2.2)}}}else AU.sfx('lose');
   this.tafel(`<h2>${win?'Duell gewonnen!':'Duell verloren'}</h2><p class="dus"><b>${Z.s[0]}</b> : <b>${Z.s[1]}</b></p>${g==='weg'?`<p>${win?`${n} ist nicht mehr da.`:'Du warst zu lange weg.'}</p>`:g==='auf'?`<p>${win?`${n} hat aufgegeben.`:'Du hast aufgegeben.'}</p>`:''}${fund.map(([b,t])=>`<div class="fund"><i>${b}</i><b>${t}</b></div>`).join('')}<p>Gegen <b>${n}</b> steht es insgesamt <b>${G[0]} : ${G[1]}</b></p><div class="row">${B_('Zur Basis','duheim','w g')}${g?'':B_('Revanche','durev','g')}</div>`);this.raeum(Z)},
@@ -96,9 +96,9 @@ const Du={z:null,wahl:[0,0],
  // Nach einem Neustart mitten im Duell zurückkehren
  zurueck(){const m=this.alt();if(!m)return;while(UI.mq.length)UI.closeM();const Z=this.z={code:m.c,rolle:m.r,k:m.k,nr:m.nr,s:m.s,mein:m.m,gegner:m.g};if(!m.g){UI.open('duell');this.lobby();return}Z.wieder=m.nr>=0;this.los()}
 };
-const zzz=ms=>new Promise(r=>setTimeout(r,ms)),DNIE=new Set(['c','s','ld','ab','side','i','id','el','bu','sg','auf','max']),codeD=t=>{const m=/([A-ZÄÖÜ]{3,8})[^A-Z0-9]*([2-9]{4})/.exec(t.toUpperCase());return m&&DWORT.includes(m[1])?m[1]+'-'+m[2]:''};
+const legG=l=>l.filter(k=>KIT[k].leg&&!istStern(k)).length<2&&l.filter(istStern).length<2,zzz=ms=>new Promise(r=>setTimeout(r,ms)),DNIE=new Set(['c','s','ld','ab','side','i','id','el','bu','sg','auf','max']),codeD=t=>{const m=/([A-ZÄÖÜ]{3,8})[^A-Z0-9]*([2-9]{4})/.exec(t.toUpperCase());return m&&DWORT.includes(m[1])?m[1]+'-'+m[2]:''};
 // Ausgleich: gemessen in vielen Probekämpfen, damit kein Monster von selbst gewinnt
-const DUT=[1.6,.6,18,.035],DUMU={"0":0.87,"18":0.99,"24":1.18,"30":1.42,"42":1.05,"51":1.08,"63":0.89,"72":0.79,"84":0.76,"162":1.23,"168":0.94,"177":1,"212":0.68,"300":1.13,"303":0.93,"306":1.04,"309":1.47,"312":1.01,"315":1.1,"318":0.78,"321":0.91,"324":0.87,"327":0.9,"330":1.14,"333":1.37,"336":0.89,"339":0.95,"342":0.95,"345":0.94,"348":1.03,"351":1.05,"354":1,"357":1.04,"360":0.98,"363":1.16,"366":0.95,"369":1.21,"372":1.03,"375":1.03,"378":0.93,"381":0.99,"384":0.97,"387":0.91,"390":1.41,"393":0.95,"396":1.21,"399":0.74,"402":0.8,"405":0.49,"408":1.38,"411":1.04,"414":0.47,"417":0.98,"420":1.02,"423":1.02,"426":0.87,"429":1.3,"432":0.91,"435":1.02,"438":1.03,"441":1.16,"444":0.64,"447":1.09,"450":0.94,"453":0.93,"456":0.98,"459":1.51,"462":1.29,"465":1.1,"468":0.99,"471":0.67,"474":0.52,"480":1.25,"483":1.46,"486":0.91,"489":1.05,"492":1.18,"495":0.93,"498":0.74,"546":0.71,"585":0.67,"600":1.05,"603":1.44,"606":1.16,"609":1.19,"612":1.1,"615":1.09,"618":1.05,"621":1.09,"624":0.92,"627":0.95,"630":1.01,"633":0.95,"636":0.9,"639":1.27,"642":0.63};
+const DUT=[1.6,.6,18,.035],DUMU={"0":0.87,"18":0.99,"24":1.18,"30":1.42,"42":1.05,"51":1.08,"63":0.89,"72":0.79,"84":0.76,"162":1.23,"168":0.94,"177":1,"212":0.68,"300":1.13,"303":0.93,"306":1.04,"309":1.47,"312":1.01,"315":1.1,"318":0.78,"321":0.91,"324":0.87,"327":0.9,"330":1.14,"333":1.37,"336":0.89,"339":0.95,"342":0.95,"345":0.94,"348":1.03,"351":1.05,"354":1,"357":1.04,"360":0.98,"363":1.16,"366":0.95,"369":1.21,"372":1.03,"375":1.03,"378":0.93,"381":0.99,"384":0.97,"387":0.91,"390":1.41,"393":0.95,"396":1.21,"399":0.74,"402":0.8,"405":0.49,"408":1.38,"411":1.04,"414":0.47,"417":0.98,"420":1.02,"423":1.02,"426":0.87,"429":1.3,"432":0.91,"435":1.02,"438":1.03,"441":1.16,"444":0.64,"447":1.09,"450":0.94,"453":0.93,"456":0.98,"459":1.51,"462":1.29,"465":1.1,"468":0.99,"471":0.67,"474":0.52,"480":1.25,"483":1.46,"486":0.91,"489":1.05,"492":1.18,"495":0.93,"498":0.74,"546":0.71,"585":0.67,"600":1.05,"603":1.44,"606":1.16,"609":1.19,"612":1.1,"615":1.09,"618":1.05,"621":1.09,"624":0.92,"627":0.95,"630":1.01,"633":0.95,"636":0.9,"639":1.27,"642":0.63,"702":0.65,"705":0.67,"708":0.81,"711":0.61,"714":0.59,"717":0.68,"720":0.46,"723":0.61,"726":0.47,"729":0.65,"732":0.64,"735":0.73,"738":0.79,"741":0.53,"744":0.74,"747":0.59,"750":0.78,"753":0.71,"756":0.66,"759":0.55};
 // ---- Kampfablauf anschließen ----
 {const s0=K.start;K.start=function(i,a){if(i===DUK){if(!Du.z||!Du.z.A)return;LV[DUK]=Du.level();S.fk=null;this.schU=0;a=undefined}return s0.call(this,i,a)};
 const r0=K.run;K.run=function(){if(this.i===DUK){Du.kampf().catch(e=>{console.error(e);Du.stoer({})});return}return r0.call(this)};
@@ -132,7 +132,7 @@ const duHalt=()=>{const n=$('dunam'),c=$('ducod');if(n)S.nam=esc(n.value).trim()
 Object.assign(ACT,{duell(){Du.f='';duErst();UI.open('duell')},duauf(){Du.auf()},durein(){Du.rein()},durev(){Du.rev()},duheim(){Du.heim()},
  duvor(){duHalt();Du.vorschlag();UI.re()},duleer(){duHalt();Du.ich().t=[[],[],[]];Du.wahl=[0,0];UI.re();save()},
  duslot(i,j){duHalt();i=+i;j=+j;const T=Du.teams();if(T[i][j]!==undefined){T[i].splice(j,1);Du.ich().t=T;save()}Du.wahl=[i,j];UI.re()},
- dunimm(k){duHalt();k=+k;const T=Du.teams();duErst();const t=T[Du.wahl[0]];if(!t||t.length>2)return;if(KIT[k].leg&&t.some(q=>KIT[q].leg)){UI.toast('Nur ein legendäres Monster pro Team.');AU.sfx('no');return}t.push(k);Du.ich().t=T;duErst();save();UI.re()},
+ dunimm(k){duHalt();k=+k;const T=Du.teams();duErst();const t=T[Du.wahl[0]];if(!t||t.length>2)return;if(!legG([...t,k])){UI.toast(istStern(k)?'Nur ein Sternenmonster pro Team.':'Nur ein legendäres Monster pro Team.');AU.sfx('no');return}t.push(k);Du.ich().t=T;duErst();save();UI.re()},
  async dusend(){const Z=Du.z;if(!Z)return;const t=`Ich fordere dich zum Live-Duell heraus! Öffne Eternal, tippe auf „Duell“ und gib diesen Code ein: ${Z.code}`;try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(t);UI.toast('Kopiert. Schick es deinem Freund.')}catch(e){UI.toast('Dein Code: '+Z.code)}},
  duab(){const Z=Du.z;if(Z){Du.leg('ende',{r:0,g:'zu'},Z.code).catch(()=>{});Z.aus=1}Du.z=null;Du.merk(0);UI.re()},duback(){UI.closeM();Du.zurueck()},dunein(){UI.closeM();const m=Du.alt();if(m)Du.leg('ende',{r:m.r==='wirt'?'gast':'wirt',g:'auf'},m.c).catch(()=>{});Du.merk(0)}});
 // Zugang: Siegel in der Basis und Knopf bei den Freunden
