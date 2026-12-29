@@ -12,7 +12,7 @@ const ST={
   sperre:['Heilsperre',0,'#4a3a5a','Kann nicht geheilt werden.'],
   nass:['Nass',0,'#2f86d6','Blitze springen auf alle nassen Gegner über.'],
   stark:['Stärke',1,'#d8582a','Verursacht 35 % mehr Schaden.'],
-  eile:['Eile',1,'#2f9f7a','Tempo um 30 % erhöht.'],
+  eile:['Eile',1,'#3a4696','Tempo um 30 % erhöht.'],
   regen:['Regeneration',1,'#4fa53c','Heilt zu Beginn jedes Zuges 8 % Leben.'],
   konter:['Konter',1,'#a0622a','Schlägt nach jedem Treffer zurück.'],
   spott:['Spott',1,'#1b6d84','Gegner müssen diese Kreatur angreifen.'],

@@ -101,5 +101,5 @@ const BOSSK=998,JAGD=[
 {k:423,nm:'Großmutter Morchel',x:'Alles, was sie anfasst, wird giftig.',re:'',ex:'gift',b:[42,342],o:52},
 {k:384,nm:'Der Rote Haken',x:'Er stiehlt, was du stärkst.',re:'wind',b:[417,378],o:42},
 {k:441,nm:'Die leere Krone',x:'Schilde über Schilde, und dann das Vergessen.',re:'nacht',b:[420,162],o:54}];
-const jagdLv=g=>Math.round(21+g*3.7),jagdBau=(d,g)=>{const J=JAGD[d],l=jagdLv(g),mk=g>7?Z6:g>5?Z5:Z4,L={n:J.nm,d:J.x,tip:'Drei Siege am Tag bringen Beute. Verlorene Kämpfe kosten nichts.',w:[[mk(J.b[0],l-1),mk(J.k,l+1,{boss:(2.6+g*.05)*(J.f||1),batk:1.06*(J.f?.9:1),nm:J.nm}),mk(J.b[1],l-1)].sort((a,b)=>(b.boss||0)-(a.boss||0))],t:46+g,b:1,kap:0,regel:J.re,ex:J.ex,o:J.o,jagd:g,jt:d,r:{muenze:Math.round(l*l*l*.42),erz:Math.round(l*l*l*.08),wissen:l*3}};return L};
+let jagdLv=g=>Math.round(21+g*3.7),jagdBau=(d,g)=>{const J=JAGD[d],l=jagdLv(g),mk=g>7?Z6:g>5?Z5:Z4,L={n:J.nm,d:J.x,tip:'Drei Siege am Tag bringen Beute. Verlorene Kämpfe kosten nichts.',w:[[mk(J.b[0],l-1),mk(J.k,l+1,{boss:(2.6+g*.05)*(J.f||1),batk:1.06*(J.f?.9:1),nm:J.nm}),mk(J.b[1],l-1)].sort((a,b)=>(b.boss||0)-(a.boss||0))],t:46+g,b:1,kap:0,regel:J.re,ex:J.ex,o:J.o,jagd:g,jt:d,r:{muenze:Math.round(l*l*l*.42),erz:Math.round(l*l*l*.08),wissen:l*3}};return L};
 LV[BOSSK]=jagdBau(0,1);

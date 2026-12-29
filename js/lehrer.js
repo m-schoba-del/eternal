@@ -36,7 +36,7 @@ ACT.erst=()=>{UI.closeM();ACT.lv(0);if(Lehr.an())Lehr.fuehr([{t:'Vorher siehst d
 // ---- Neues einmal zeigen ----
 const heim=f=>{UI.close();while(UI.mq.length)UI.closeM();const los=()=>{if(K.on)K.quit();UI.mode='hof';AU.mode='base';$('tags').innerHTML='';UI.hud();setTimeout(f,60)};if(K.on||UI.mode!=='hof')fade(los);else los()},
  krZ=(tab,t,z,w)=>()=>{const k=(w&&S.team.find(k=>w(S.k[k])))||S.team[0];UI.open('kr',k);const L=[{t:`Bei jeder Kreatur findest du unten diese Kachel. <b>Tippe sie an.</b>`,z:`#sc [data-a="tab:${tab}"]`,ok:()=>UI.tab===tab}];L.push({t,z,w:'Alles klar'});Lehr.fuehr(L)},
- siegelZ=(a,t,scr)=>()=>Lehr.fuehr([{t,z:`#hud [data-a="${a}"],#dock [data-a="${a}"]`,ok:()=>!!UI.cur&&(!scr||UI.cur[0]===scr)}]);
+ siegelZ=(a,t,scr)=>()=>{if(a!=='open:titan'&&UI.mode==='hof'&&front()>4)UI.open('hub');Lehr.fuehr([{t,z:`#sc [data-a="${a}"],#hud [data-a="${a}"],#dock [data-a="${a}"]`,ok:()=>!!UI.cur&&UI.cur[0]!=='hub'&&(!scr||UI.cur[0]===scr)}])};
 Object.assign(NEUZ,{
  talent:krZ('tal','Hier verteilst du die Punkte. Mit <b>Automatisch verteilen</b> suche ich passend zur Rolle aus. Umverteilen kostet nichts.','#sc [data-a^="tip:"],#sc [data-a^="tal:"]',c=>talP(c)>talU(c)),
  lehr:krZ('ab','Hier stehen alle Attacken. Diese <b>Lehrattacke</b> kann es lernen. Tippe sie an, bring sie bei und leg sie auf einen freien Platz.',()=>{const k=UI.cur&&UI.cur[1],q=Object.keys(LE).find(q=>S.le[q]&&kannL(+k,q));return q?`#sc [data-a="abw:${q}"]`:'#sc [data-a^="abw:"]'},c=>Object.keys(LE).some(q=>S.le[q]&&kannL(c.k,q))),
@@ -93,7 +93,7 @@ const SCHR=[
  {k:'labor',n:'Baue das Forschungslabor',ab:3,ok:()=>S.b.labor>0,r:{wissen:20,erz:30},z:bauZ('labor')},
  {k:'boss',n:'Besiege den Mooskoloss',ab:4,ok:()=>front()>4,r:{muenze:400,erz:80},z:()=>lvZ(Math.min(4,front()))()}];
 const schrF=s=>!!(S.tut.l[s.k]||s.ok()),schrDa=()=>Lehr.neu()&&!S.tut.fertig&&S.wins>0,schrO=()=>SCHR.filter(s=>!S.tut.l[s.k]&&s.ok()).length;
-const HAKEN='<svg class="shk" viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="#6fd35a"/><path d="M9 17l5 5 10-11" fill="none" stroke="#0d2e2a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const HAKEN='<svg class="shk" viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="#6fd35a"/><path d="M9 17l5 5 10-11" fill="none" stroke="#11142f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 Scr.schritte=()=>{const n=SCHR.filter(s=>S.tut.l[s.k]).length;return{t:'Erste Schritte',full:1,h:`<div class="spr lsp"><i class="bu"><img src="${maraB()}" alt=""></i><span><b>Mara, Trainerin</b>${n===SCHR.length?'Du kannst jetzt alles, was man am Anfang wissen muss.':'Such dir aus, was du als Nächstes lernen willst. Ich zeige dir den Weg.'}</span></div><div class="bar go"><b style="width:${n/SCHR.length*100}%"></b></div><p><small>${n} von ${SCHR.length} geschafft. Wer alle schafft, bekommt ein Geschenk für das Dorf.</small></p>${SCHR.map((s,i)=>{const ab=S.tut.l[s.k],f=schrF(s),zu=(s.ab||0)>front(),w=!f&&!zu&&s.wart&&s.wart();return`<div class="c schr ${ab?'fertig':f?'da':zu?'zu':''}">${ab?HAKEN:`<i class="snr">${i+1}</i>`}<div class="g"><b>${s.n}</b>${ab?'':zu?`<br><small>Nach Kampf ${s.ab}</small>`:w?`<br><small>${w}</small>`:lootH(s.r)}</div>${ab||zu||w?'':f?B_('Abholen','schra:'+i,'y sm'):B_('Zeig es mir','schrz:'+i,'sm')}</div>`}).join('')}`}};
 Object.assign(ACT,{
  schrz(i){const s=SCHR[+i];if(UI.mode!=='hof'&&!['sieg','boss'].includes(s.k))heim(()=>s.z());else{UI.close();s.z()}},

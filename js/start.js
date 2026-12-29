@@ -105,6 +105,9 @@ function ton(n,f){try{if(typeof AU!=='undefined'&&AU.c&&st.ton&&G_S())f()}catch(
 let vor=0,rf=0,lz=[],fv=0;
 // Musik ohne Berührung: gleich beim Öffnen versuchen und dranbleiben. Läuft los, sobald der Browser es zulässt
 function frueh(){if(st.ton||st.stumm||typeof AU==='undefined'||document.readyState==='loading')return;if(st.t-fv<.5)return;fv=st.t;if(AU.c&&AU.c.state==='running'){laut();return}if(!AU.c||!st.vz||st.vz<6){st.vz=(st.vz||0)+1;AU.on()}}
+// Zweiter Weg: Manche Geräte erlauben einem einfachen Abspieler den Ton, auch wenn die Tonausgabe des Spiels noch gesperrt ist
+let vorm=null;function vorSp(){if(vorm)return;try{vorm=new Audio('ton/schatten-der-zeit.mp3');vorm.loop=true;vorm.preload='auto';vorm.volume=.55;const p=vorm.play();if(!p){vorm.pause();return}p.then(()=>{st.vor=1;const t=setInterval(()=>{const m=typeof S!=='undefined'&&S&&S.set&&!S.set.mus,l=typeof AU!=='undefined'&&AU.c&&AU.c.state==='running'&&typeof Datei!=='undefined'&&Datei.s;if(document.hidden||st.stumm||m||l){if(l&&!st.uebg){st.uebg=1}vorm.volume=Math.max(0,vorm.volume-.12);if(vorm.volume<.05||document.hidden||st.stumm||m){vorm.pause();clearInterval(t);st.vor=0}}else if(typeof Datei!=='undefined'&&Datei.T&&!Datei.s){const e=Datei.T.eigen||(Datei.T.eigen={z:0,p:0});e.p=vorm.currentTime}},60)}).catch(()=>{vorm.removeAttribute('src');vorm=null})}catch(e){vorm=null}}
+setTimeout(vorSp,60);
 function lauf(z){if(st.weg)return;rf=requestAnimationFrame(lauf);const ro=(z-vor)/1e3||0,d=Math.min(.05,ro);vor=z;st.t+=d;frueh();{const b=$s('bootp'),v=b?parseFloat(b.style.width)/100||0:1;st.lad+=((st.fer?1:Math.min(.97,v))-st.lad)*Math.min(1,d*4.5);if(st.fer&&st.lad>.985&&!st.reif){st.reif=1;box.classList.add('reif')}if(st.reif&&st.wunsch&&!st.bruch)brich()}const u0=st.u;
  if(st.da&&(G.T.logo&&G.T.wolf&&G.T.titan||st.t-st.da>3)){st.u+=d;const u=st.u,x=(a,f)=>{if(u0<a&&u>=a)f()};x(4.15,heul);if(u>8&&!st.ende)st.ende=st.t;
   // Zu langsam? Dann weniger fein zeichnen

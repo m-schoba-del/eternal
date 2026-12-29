@@ -10,10 +10,10 @@ const BLD={
   schmiede:{n:'Schmiede',x:'Schmiedet Kralle, Panzer und Feder. Ab Stufe 3 gibst du jedem Teil eine Prägung.',need:2,p:[-4.1,-3.8,2,2],now:l=>`Ausrüstung bis Stufe ${l+1}`,c:[120,260,900,2700],e:[10,60,200,600]},
   labor:{n:'Forschungslabor',x:'Verbessert Fähigkeiten. Stufe 3 verändert, was eine Fähigkeit kann.',need:3,p:[4,2.4,2,2],now:l=>`Fähigkeiten bis Stufe ${Math.min(3,l)}`,c:[150,280,950,2800],e:[20,60,200,600]},
   garten:{n:'Beerengarten',x:'Lässt Beerenkörbe wachsen. Jeder Korb bringt einem Monster Freundschaft und Erfahrung, ohne Tagesgrenze.',need:8,p:[10.6,2.2,2.4,2.4],now:l=>`${l} ${l>1?'Körbe':'Korb'} alle ${korbH(l)} Stunden`,c:[700,2400,7000,18000,42000],e:[120,420,1200,3200,7600]},
-  bauh:{n:'Bauhütte',x:'Hier plant der Baumeister. Alle Häuser werden schneller fertig, und seine Sanduhren beenden eine Baustelle sofort.',need:4,p:[-7.6,-.6,2.2,2.2],now:l=>`Bauzeit −${l*12} %, alle ${sandM(l)} Minuten eine Sanduhr (bis ${sandC(l)})`,c:[180,900,3500,12000,36000],e:[30,170,650,2000,6000]},
+  bauh:{n:'Bauhütte',x:'Hier plant der Baumeister. Alle Häuser werden schneller fertig, und jede seiner Sanduhren spart dir 45 Minuten Bauzeit.',need:4,p:[-7.6,-.6,2.2,2.2],now:l=>`Bauzeit −${l*5} %, alle ${Math.round(sandM(l))} Minuten eine Sanduhr (bis ${sandC(l)})`,c:[180,900,3500,12000,36000],e:[30,170,650,2000,6000]},
   markt:{n:'Marktplatz',x:'Jeden Tag neue Tauschgeschäfte: Rohstoffe, Splitter, Eier und Amulette.',need:16,p:[-9.4,-5.8,2.4,2],now:l=>`${Math.min(5,1+l)} Angebote am Tag`,c:[1500,4500,12000,30000,65000],e:[300,900,2400,6000,13000]}};
-const sandM=l=>[60,60,50,40,30,20][l]||60,sandC=l=>2+l;
-const trRate=l=>Math.round(9*Math.pow(1.7,l-1)),bTime=l=>[3,8,20,40,75,120,180,270,360,480,600,780,960,1200,1440,1680,1920][l]*(1-.12*((S&&S.b.bauh)||0)),bMax=k=>BLD[k].c.length;
+const sandM=l=>([60,60,50,40,30,20][l]||60)/(1+zE('sn')),sandC=l=>2+l+zE('sc');
+const trRate=l=>Math.round(9*Math.pow(1.7,l-1)),bTime=l=>[5,20,60,180,360,720,1500,2700,4500,7200,10800,14400,18000,21600,28800,36000,43200][l]*(1-.05*((S&&S.b.bauh)||0))*(1-zE('bt')),bMax=k=>BLD[k].c.length;
 const xpNeed=l=>22+l*10+l*l*4,capL=l=>l<=4?l*5:20+(l-4)*4,cap=()=>capL(S.b.hq),crea=k=>S.k[k],own=()=>ALLE.filter(k=>S.k[k]).map(k=>S.k[k]);
 const newK=(k,l=1)=>({k,l,xp:0,star:0,g:{kralle:0,panzer:0,feder:0},p:{},a:[0,0,0,0,0],t:{w:{}},am:[null,null],le:{},s:[1,2],fr:0});
 const STARC=[10,20,35,60,100],JOIN=20;
@@ -24,17 +24,17 @@ const can=c=>Object.keys(c).every(k=>S.res[k]>=c[k]),pay=c=>{for(const k in c)S.
 function giveXp(c,n){const o=c.l,s=stageOf(c.k,o);c.xp+=n;while(c.l<cap()&&c.xp>=xpNeed(c.l)){c.xp-=xpNeed(c.l);c.l++}if(c.l>=cap())c.xp=Math.min(c.xp,xpNeed(c.l)-1);return{up:c.l-o,evo:stageOf(c.k,c.l)>s?[c.k+s,spOf(c)]:null}}
 // Nachzügler holen auf
 const topL=()=>Math.max(...own().map(c=>c.l)),trF=c=>c.l<topL()-2?4:1,bench=n=>own().filter(c=>!S.team.includes(c.k)).map(c=>[c,giveXp(c,n*.5)]);
-const lvXp=i=>{const e=LV[i].w[LV[i].w.length-1][0].l;return Math.round((34+e*11+e*e*3.4)*(LV[i].b?1.6:1))};
+const lvXp=i=>{const e=LV[i].w[LV[i].w.length-1][0].l;return Math.round((34+e*11+e*e*3.4)*(LV[i].b?1.6:1)*(1+zE('xp')))};
 const lvLoot=(i,first)=>Object.fromEntries(Object.entries(LV[i].r).map(([k,v])=>[k,Math.max(1,Math.round(v*(first?1:.5)))]));
 // Ertrag eroberter Orte pro Minute
-const rate=()=>{const r={muenze:0,erz:0,wissen:0};for(let i=0;i<NL;i++)if(done(i)){const s=.6+starsOf(i)*.2;r.muenze+=(1.6+i*.55)*s;r.erz+=(.3+i*.12)*s;r.wissen+=(.03+i*.012)*s}const f=1+((S.b.lager||1)-1)*.3;for(const k in r)r[k]*=f*(1+arbB('lager'));return r};
-const idleCap=()=>(4+(S.b.lager||0)*4)*60,idleGet=()=>{const r=rate();return Object.fromEntries(Object.keys(r).map(k=>[k,Math.floor(r[k]*S.idle)]).filter(x=>x[1]>0))};
+const rate=()=>{const r={muenze:0,erz:0,wissen:0};for(let i=0;i<NL;i++)if(done(i)){const s=.6+starsOf(i)*.2;r.muenze+=(1.6+i*.55)*s;r.erz+=(.3+i*.12)*s;r.wissen+=(.03+i*.012)*s}const f=1+((S.b.lager||1)-1)*.3;for(const k in r)r[k]*=f*(1+arbB('lager')+zE({muenze:'mu',erz:'ez',wissen:'wi'}[k]));return r};
+const idleCap=()=>(4+(S.b.lager||0)*4+zE('cp'))*60,idleGet=()=>{const r=rate();return Object.fromEntries(Object.keys(r).map(k=>[k,Math.floor(r[k]*S.idle)]).filter(x=>x[1]>0))};
 // Zeit vergeht (Sekunden), gilt online und offline
 function pass(sec){const L=[];if(S.b.lager)S.idle=Math.min(idleCap(),S.idle+sec/60);if(S.b.train)for(const k of S.train){const c=S.k[k];if(!c)continue;const q=giveXp(c,trRate(S.b.train)*(1+arbB('train'))*sec/60*trF(c));if(q.up)L.push([c,q])}
   const n=Date.now();if(S.mark>=20)S.mt=n;while(S.mark<20&&n-S.mt>=6e5){S.mark++;S.mt+=6e5}if(S.bt&&S.bt.end<=n){const b=S.bt.k;S.bt=null;S.b[b]=(S.b[b]||0)+1;L.push([null,b])}{const l=S.b.bauh||0;if(l&&S.sand<sandC(l)){S.sz+=sec;while(S.sz>=sandM(l)*60&&S.sand<sandC(l)){S.sz-=sandM(l)*60;S.sand++}}else S.sz=0}for(const q of S.br)if(q.end<=n&&!q.fertig){q.fertig=1;L.push([null,'ei'])}return L}
 const abMax=()=>Math.min(3,S.b.labor||0),rab=(o,k)=>{const f=1-arbB(k);for(const q in o)o[q]=Math.max(1,Math.round(o[q]*f));return o},abCost=l=>rab({wissen:[4,14,36][l],muenze:[60,220,700][l]},'labor'),gMax=()=>S.b.schmiede?Math.min(5,S.b.schmiede+1):0,gCost=l=>rab({erz:[15,35,80,170,340][l],muenze:[30,80,200,480,1100][l]},'schmiede');
 const lvCost=c=>Math.max(5,Math.ceil((xpNeed(c.l)-c.xp)*.9));
-const bCost=k=>{const l=S.b[k]||0,B=BLD[k],o={};if(B.c[l])o.muenze=B.c[l];if(B.e[l])o.erz=B.e[l];return o};
+const bCost=k=>{const l=S.b[k]||0,B=BLD[k],o={};if(B.c[l])o.muenze=Math.round(B.c[l]*(1-zE('bk')));if(B.e[l])o.erz=B.e[l];return o};
 // ===== Speichern =====
 let db=null;const SK='eternal3';
 const openDB=()=>new Promise(r=>{let d=0;const f=v=>{if(!d){d=1;r(v)}};setTimeout(()=>f(null),2500);try{const q=indexedDB.open(SK,1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>f(q.result);q.onerror=()=>f(null)}catch(e){f(null)}});
@@ -54,7 +54,7 @@ const eiNeu=q=>{const p=eiPool(),e=EIK.filter(k=>p.includes(k)&&!S.ei.concat(S.b
 function schlupf(i){const b=S.br[i];if(!b||b.end>Date.now())return null;S.br.splice(i,1);let k=b.k;if(S.k[k]){const p=eiPool();if(p.length)k=p[Math.random()*p.length|0]}if(S.k[k]){S.sh[k]=(S.sh[k]||0)+15;return{k,sh:15}}S.k[k]=newK(k,Math.max(1,Math.min(cap(),Math.min(...S.team.map(q=>S.k[q].l))-1)));return{k}}
 // ===== Amulette =====
 const amStaub=a=>[4,10,26,70][a.q],AMX=80;
-function amFund(i){if(!frei('amu'))return null;const L=LV[i];if(L.jagd&&S.jagd.n>=3)return null;const k2=i>=10,b=L.turm?0:L.b;if(Math.random()>(b?1:k2?.5:.28))return null;const r=Math.random(),h=k2?Math.min(1.6,(L.turm?L.turm/2:i-9)/20):0,q=b===2?(r<.35?3:2):r<.03+h*.05?3:r<.16+h*.14?2:r<.55?1:0,a=amNeu(q);if(q<(S.set.sieb||0)||S.am.length>=AMX){S.staub+=amStaub(a);return{a,st:amStaub(a)}}S.am.push(a);return{a}}
+function amFund(i){if(!frei('amu'))return null;const L=LV[i];if(L.jagd&&S.jagd.n>=3)return null;const k2=i>=10,b=L.turm?0:L.b;if(Math.random()>(b?1:k2?.5:.28)*(1+zE('am')))return null;const r=Math.random(),h=k2?Math.min(1.6,(L.turm?L.turm/2:i-9)/20):0,q=b===2?(r<.35?3:2):r<.03+h*.05?3:r<.16+h*.14?2:r<.55?1:0,a=amNeu(q);if(q<(S.set.sieb||0)||S.am.length>=AMX){S.staub+=amStaub(a);return{a,st:amStaub(a)}}S.am.push(a);return{a}}
 const amWurf=a=>12+a.q*14;
 function amNeuW(a){const j=a.z.length?Math.random()*(a.z.length+1)|0:0;if(j===0)a.m[1]=amZahl(a.m[0],a.q);else{const z=a.z[j-1],u=Object.keys(AMW).filter(k=>k===z[0]||k!==a.m[0]&&!a.z.some(x=>x[0]===k));z[0]=u[Math.random()*u.length|0];z[1]=Math.round(amZahl(z[0],a.q)*5)/10}return j}
 // ===== Spuren der Legendären =====
@@ -88,7 +88,7 @@ n1:{kap:6,j:6,n:'Die letzte Glaskugel',b:'Sie ist leer. Aber sie erinnert sich a
 n2:{kap:6,j:14,n:'Truhe ohne Schlüssel',b:'Darauf steht: Nur wer mich nicht vergisst, darf hinein.',c:'Drei Monster mit Freundschaft 4 oder mehr im Team',f:T=>T.every(k=>frL(S.k[k])>=4),g:{am:3,muenze:200000}}};
 const FLUG=[303,333,345,357,384,390,393,327,162,414,405,417,420,432];
 // ===== Schwerer Modus =====
-const hartF=n=>{const K_=n===1?{von:0,bis:9}:KAP[n];let i=0;while(K_.von+i<=K_.bis&&done(HX+K_.von+i))i++;return i},hartZ=n=>n===1?10:KAP[n].bis-KAP[n].von+1,hartOk=n=>front()>=50&&front()>(n===1?9:KAP[n].bis)&&(n===1||hartF(n-1)>=hartZ(n-1)),hartOffen=i=>{const L=LV[i];return hartOk(L.hart)&&L.von-(L.hart===1?0:KAP[L.hart].von)<=hartF(L.hart)};
+let hartF=n=>{const K_=n===1?{von:0,bis:9}:KAP[n];let i=0;while(K_.von+i<=K_.bis&&done(HX+K_.von+i))i++;return i},hartZ=n=>n===1?10:KAP[n].bis-KAP[n].von+1,hartOk=n=>front()>=50&&front()>(n===1?9:KAP[n].bis)&&(n===1||hartF(n-1)>=hartZ(n-1)),hartOffen=i=>{const L=LV[i];return hartOk(L.hart)&&L.von-(L.hart===1?0:KAP[L.hart].von)<=hartF(L.hart)};
 // ===== Besucher in der Basis =====
 const TURMM={345:20,375:50,411:60,426:70,450:80,453:90},BESK=[348,342,357,459],AUFT=[['Gewinne 2 Kämpfe nur mit Monstern, die nicht angreifen (kein Angreifer im Team)',2,x=>keinR(x.T,'Angreifer')],['Gewinne 3 Kämpfe, ohne dass jemand besiegt wird',3,x=>!x.f.u.some(u=>!u.side&&u.ko)],['Löse 6 Kombinationen aus',6,null],['Gewinne 3 Kämpfe ohne Heiler',3,x=>keinR(x.T,'Heiler')],['Gewinne 2 Kämpfe in höchstens 14 eigenen Zügen',2,x=>x.f.turns<=14],['Schaffe 2 neue Stockwerke im Turm',2,x=>x.L.turm]];
 function besuch(){const n=Date.now();if(S.bes&&!S.bes.ok&&S.bes.end<n){S.bes=null;S.besN=n+72e5}if(S.bes||front()<14||n<(S.besN||0))return 0;const p=BESK.filter(k=>!S.k[k]&&(k!==357||front()>=50)&&(k!==459||front()>=75)),q=KIDS.filter(k=>!S.k[k]&&LV.findIndex(L=>L&&L.c===k)<front()&&!EIK.includes(k)&&!TURMM[k]&&!WOHER7[k]),k=p.length?p[0]:q.length?q[Math.random()*q.length|0]:KIDS[Math.random()*KIDS.length|0];S.bes={k,a:k===348?2:k===342?4:k===357&&!S.k[k]?1:Math.random()*AUFT.length|0,z:0,end:n+864e5};return 1}
