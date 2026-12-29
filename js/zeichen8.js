@@ -1,0 +1,32 @@
+'use strict';
+// ===== Zeichen, Spuren, Verstecke und Geschichte der Sternenwüste =====
+Object.assign(GL,{kafer8:'M0-20C4-20 6-17 6-14 14-12 17-4 17 4 17 14 9 20 0 20S-17 14-17 4C-17-4-14-12-6-14-6-17-4-20 0-20ZM-1.500-9V17H1.500V-9ZM-14 1L-22-3-21-6-13-3ZM14 1L22-3 21-6 13-3ZM-13 11L-20 16-18 18-11 14ZM13 11L20 16 18 18 11 14Z',kamel:'M-20 18V4C-20-4-16-8-13-12-10-8-8-8-5-14-2-8 1-5 5-5 8-6 8-12 10-17 13-21 20-19 21-14L15-12C15-4 14 2 11 6V18H7V8H-9V18H-13V8L-16 10V18Z',fenn:'M-20-21L-7-8H7L20-21C20-10 18-2 13 3 11 10 5 16 0 19-5 16-11 10-13 3-18-2-20-10-20-21ZM-6 0A2.500 2.500 0 1 0-6.100 0ZM6 0A2.500 2.500 0 1 0 5.900 0ZM-3 10L0 14 3 10Z',skorp:'M-4 19C-14 19-17 9-10 4 -14-6-8-18 4-19L5-14C-2-13-5-6-3 1 8 0 14 8 9 15L16 20H8L4 17 1 20ZM4-22L15-17 6-10ZM10 5L19 0 21 5 13 9ZM-14 9L-21 5-22 9-15 13Z',lampe:'M-3-15H5L7-10H-5ZM-8-8H10C13-2 11 5 5 8L7 14H12V18H-10V14H-5L-3 8C-10 6-16 0-22-7L-20-10C-15-7-12-6-9-5ZM11-6C19-9 23-2 18 3L11 6V2C16 0 17-4 11-3Z',wurm8:'M0-20C12-20 19-12 19-2S12 16 0 16-19 8-19-2-12-20 0-20ZM0-13C-7-13-12-8-12-2S-7 9 0 9 12 4 12-2 7-13 0-13ZM-3-13L0-6 3-13ZM-3 9L0 2 3 9ZM-12-5L-5-2-12 1ZM12-5L5-2 12 1ZM-21 17H21V21H-21Z',duene:'M-22 16C-12 14-8-2 2-8 4-2 8 0 12 4 16 8 18 14 22 16ZM-16-10A5 5 0 1 0-6-10 5 5 0 1 0-16-10Z',lager8:'M0-20L22 16H12L0-4-12 16H-22ZM0 2C5 7 6 12 0 17-6 12-5 7 0 2Z'});
+Object.assign(AG,{
+480:[[['kafer8',0,0,1]],[['schild',0,0,1.05],['kafer8',0,-1,.5,0,1]],[['sonne',-3,2,.85],['_bebend',0,13,.75,0,1]],[['sonne',0,-3,.85],['herz',0,1,.35,0,1]]],
+483:[[['tropfen',-6,2,.75],['flamme',8,-3,.65,0,1]],[['lager8',0,0,1]],[['kamel',-1,2,.9],['plus',11,-13,.5,0,1]],[['kamel',0,3,.9],['pfeile',0,-14,.45,0,1]]],
+486:[[['fenn',0,0,1]],[['fenn',-4,5,.75],['stern',9,-10,.55,0,1]],[['spirale7',0,0,1.05]],[['mond',0,0,1.05],['fenn',3,3,.45,0,1]]],
+489:[[['skorp',0,0,1]],[['skorp',-4,3,.85],['blitz',10,-7,.55,0,1]],[['tropfen',-9,1,.6],['tropfen',9,1,.6],['tropfen',0,-5,.75,0,1]],[['_ring',0,0,1.1],['blitz',0,0,.7,0,1]]],
+492:[[['tropfen',0,0,1.1]],[['lampe',0,4,.95],['stern',2,-13,.45,0,1]],[['lampe',0,5,.85],['uhr',0,-11,.45,0,1]],[['lampe',0,-7,.75],['welle',0,11,.8,0,1]]],
+495:[[['wurm8',0,0,1]],[['wurm8',0,-4,.75],['pfeile',0,13,.5,0,1]],[['spirale7',0,0,1.05],['duene',0,8,.5,0,1]],[['wurm8',0,0,1.05],['herz',0,-2,.35,0,1]]],
+498:[[['krallen',-2,0,1],['stern',9,-9,.45,0,1]],[['_wind',0,3,1],['stern',-8,-8,.35,0,1],['stern',9,4,.45,0,1]],[['stern',-10,-6,.5],['stern',3,-10,.45],['stern',11,3,.5],['stern',-3,8,.6,0,1]],[['_ring',0,0,1.15],['stern',0,0,.9,0,1]]]});
+Object.assign(LG,{sandkorn:[['auge',0,1,1],['duene',2,11,.5,0,1]],oase:[['welle',0,10,.85],['blatt',0,-5,.75,0,1]]});
+// ---- Spuren des Sternendrachen ----
+SPX[498]={ort:'Drei Licht-Monster auf Level 58',ok:['Licht',58],l:[['Eine Schuppe, die leuchtet','Sternenwüste, Kampf 20: mit drei Sternen gewinnen',()=>starsOf(129)===3],['Näher am Himmel','Im Turm Stockwerk 90 schaffen',()=>S.turm>=90],['Die vergrabene Kammer','In einem Versteck in der Sternenwüste',()=>S.vst.z1],['Ohne Mond','Sternenwüste, Kampf 14: ohne Heiler gewinnen',(i,T)=>i===123&&keinR(T,'Heiler')],['Weit gereist','Zwölf Expeditionen zurückgebracht',()=>((S.ex&&S.ex.n)||0)>=12]]};
+const LEGZ={212:'blatt',399:'tropfen',402:'flamme',405:'mond',414:'blitz',444:'mond',471:'sonne',474:'tatze',498:'stern'};
+Object.assign(VST,{
+z1:{kap:7,j:6,n:'Vergrabene Kammer',b:'Über der Tür leuchtet ein Auge. Es schläft nur, wenn es hell und dunkel zugleich ist.',c:'Ein Licht- und ein Schatten-Monster ab Level 54 im Team',f:T=>hat(T,'Licht',54)&&hat(T,'Schatten',54),g:{ei:2,staub:700}},
+z2:{kap:7,j:14,n:'Die stehen gebliebene Himmelsuhr',b:'Drei Ringe, drei Räder. Jedes braucht jemanden, der etwas anderes kann.',c:'Ein Beschützer, ein Heiler und ein Angreifer im Team',f:T=>['Beschützer','Heiler','Angreifer'].every(r=>T.some(k=>KIT[k].r===r)),g:{am:3,muenze:340000}}});
+// ---- Geschichte ----
+Object.assign(ERZ,{
+110:{vor:[[4,'Schaut mal hoch! Da fehlen welche! Da oben fehlen richtig viele!'],[1,'Seit drei Nächten fallen Sterne, und zwar alle hier. Das ist wissenschaftlich gesehen sehr schlecht.'],[8,'Ich kenne diesen Ort. Hier war ich, bevor ich mich verloren habe.'],[7,'Dann kennst du auch den Weg. Geh vor, Noctaris. Wir kommen mit.']]},
+112:{vor:[[5,'Meine Vettern! Die Karawane fährt seit hundert Jahren hier durch. Aber noch nie so schnell wie heute.']],nach:[[5,'Sie sagen, jede Nacht dauert jetzt länger. Und jeder Tag ist heißer.']]},
+113:{nach:[[1,'Dieses Fernrohr zeigt auf eine leere Stelle. Hier hat einmal ein Stern gestanden. Jemand hat ihn „Mama“ genannt.'],[8,'Ja. Das war ich. Ich war noch klein.']]},
+114:{vor:[[2,'Kein Schatten, kein Wasser, kein Meckern. Zweiundzwanzig Züge. Los!']]},
+117:{vor:[[8,'Drei Wünsche. Ich hätte früher gewusst, was ich mir wünsche.'],[4,'Und jetzt?'],[8,'Jetzt fällt mir keiner mehr ein.']]},
+119:{vor:[[3,'Der alte Käfer rollt die Sonne über den Himmel, hat meine Oma immer gesagt.'],[7,'Und jetzt ist sie ihm weggerollt. Deshalb ist es mal Tag, mal Nacht, und keiner weiß, wann.']],nach:[[3,'Er hat seine Kugel wieder. Aber er sagt, es zieht jemand daran. Von beiden Seiten.']]},
+120:{nach:[[1,'Diese Rippen gehören zu keinem Tier, das ich kenne. Wer frisst denn so etwas?'],[8,'Etwas, das größer ist als Titanen.']]},
+124:{vor:[[1,'Eine Uhr mit zwei Zeigern: Tag und Nacht. Sie laufen gegeneinander. Wir haben genau zwanzig Züge, ehe sie sich treffen.']]},
+127:{nach:[[7,'Die Kuppel ist offen. Da oben sitzt einer und hält etwas fest. Mit allen vier Beinen.'],[4,'Er hält den Himmel fest!']]},
+128:{vor:[[8,'Nyxoria, die Mutter der Nacht. Solaryon, der letzte Morgen. Sie streiten, wem der Himmel gehört.'],[2,'Und wer zerreißt dabei? Der Himmel. Typisch.']]},
+129:{vor:[[8,'Das ist Astralis. Er hält die Sterne zusammen, seit die beiden Großen streiten. Er erkennt keinen mehr.'],[7,'Dann müssen wir ihn wecken. Vorsichtig.'],[2,'So vorsichtig, wie das mit Fäusten geht.']],nach:[[4,'Sie leuchten wieder! Alle! Ich hab nachgezählt! Fast alle!'],[8,'Der eine da, ganz links. Das ist meiner.'],[3,'Dann steht ja jetzt jede Nacht jemand da oben und passt auf dich auf.'],[1,'Der Streit ist aber nicht vorbei. Nyxoria und Solaryon kommen jede Woche wieder. Schau bei den Titanen vorbei, dort warten die Weltbosse.'],[7,'Und Astralis hat Spuren hinterlassen. Ich glaube, er mag dich.']]},
+908:{vor:[[8,'Diesmal kämpft er, weil er will. Nicht, weil er muss. Das ist ein großer Unterschied.']]}});

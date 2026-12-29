@@ -1,0 +1,40 @@
+'use strict';
+// ===== Tageszeit, Wetter, Spiegelflächen, dichter Bewuchs und Tiere am Weg =====
+const Zeit={
+  // echte Uhrzeit, oder immer Tag, wenn man das lieber mag
+  h(){if(this.fix!==undefined)return this.fix;if(S.set.tz)return 12;const d=new Date;return d.getHours()+d.getMinutes()/60},
+  // n Nacht, d Dämmerung, s Sonnenstand
+  l(){const h=this.h(),n=h<5||h>=21.5?1:h<7?1-smooth((h-5)/2):h>19.5?smooth((h-19.5)/2):0,d=Math.max(0,1-Math.abs(h-6.8)/1.7,1-Math.abs(h-18.6)/2),u=clamp((h-6)/14);return{n,d,u,h}},
+  // Wetter wechselt alle anderthalb Stunden und ist je Gebiet verschieden
+  regen(k){if(this.wet!==undefined)return this.wet;const p=[0,.24,.2,0,0,.5,.3][k]||0;return hash(Math.floor(Date.now()/54e5)%9973,k*7+3)<p?1:0},
+  name(){const l=this.l();return l.n>.6?'Nacht':l.d>.3?(l.h<12?'Morgen':'Abend'):'Tag'}
+};
+const tagLicht=(e,st=1)=>{const{n,d,u}=Zeit.l(),a=(u-.5)*2.5,N=n*st,D=d*st,m=(v,c,q)=>v.map((x,i)=>i<3?x*lerp(1,c[i],q):x);e.sun=[...norm3([lerp(e.sun[0],Math.sin(a)*1.25,.75*st),e.sun[1]*lerp(1,.5,D),e.sun[2]*lerp(1,.85,D)]),0];
+  e.sunC=m(m(e.sunC,[1.28,.8,.5],D),[.24,.36,.72],N);e.sky=m(m(e.sky,[1.05,.86,.98],D),[.42,.5,.86],N);e.gnd=m(m(e.gnd,[1.08,.88,.86],D),[.42,.46,.72],N);e.fog=m(m(e.fog,[1.1,.7,.55],D),[.1,.14,.34],N);e.clear=m(m(e.clear,[1.04,.86,.76],D),[.3,.36,.6],N);e.night=Math.max(e.night,N*.95);return e},
+truebe=(e,q)=>{if(!q)return e;for(const k of['sunC']){for(let i=0;i<3;i++)e[k][i]*=1-.42*q}const g=(e.fog[0]+e.fog[1]+e.fog[2])/3;for(let i=0;i<3;i++){e.fog[i]=lerp(e.fog[i],g*[.86,.95,1.08][i],.7*q);e.sky[i]*=1+.1*q;e.clear[i]=lerp(e.clear[i],(e.clear[0]+e.clear[1]+e.clear[2])/3*[.88,.96,1.05][i],.6*q)}e.fogD*=1+.5*q;return e};
+let NASS=0;const nassZu=(z,dt)=>NASS+=(z-NASS)*Math.min(1,dt*.7);
+{const h0=Hof.env,k0=Karte.env,p0=Platz.env;
+Hof.env=function(t){const q=Zeit.regen(1),e=truebe(tagLicht(h0.call(this,t)),q);e.fogStart=(R.asp<.75?56:38)*Hof.zo+Hof.E*.9;e.rf=q?{y:.012,nass:1,art:1,wo:.5}:{y:-.42,nass:0,art:1,wo:.8};return e};
+Karte.env=function(){const k=S.kap||1,q=Zeit.regen(k),e=truebe(tagLicht(k0.call(this),k===6||k===8?.15:.9),q);e.rf=k===8?{y:-.3,nass:.35,art:3,wo:.8}:k===4?{y:.01,nass:.85,art:2,wo:.6}:q||k===6?{y:.01,nass:k===6?.8:1,art:1,wo:k===6?.2:.6}:{y:[0,-.42,-.16,-.42,0,-.24,0,-.3,-.3,0,-.3][k],nass:0,art:1,wo:k===3?.35:.9};return e};
+// Kampfplätze: manche Böden glänzen immer
+const GLANZ={5:[1,.8],6:[2,.95],8:[1,.9],12:[1,.9],14:[1,1],15:[1,.7],16:[2,.9],18:[1,.7],19:[1,1],22:[3,.55],27:[2,.9],28:[3,.8],29:[3,.9]};for(let i=30;i<40;i++)GLANZ[i]=[2,.8];for(let i=50;i<60;i++)GLANZ[i]=i%2?[3,.65]:[1,.85];GLANZ[60]=[3,.8];GLANZ[61]=[1,.6];
+Platz.env=function(dim=0){const i=Math.max(0,this.i),O=ORT[i],k=clamp((i/10|0)+1,1,6),fest=O.n>.2||i>49,e=fest?p0.call(this,dim):tagLicht(p0.call(this,dim),.62),g=GLANZ[i],q=!g&&!fest&&Zeit.regen(k)||k===5&&O.wx==='bö'?1:0;this.rg=q;if(q)truebe(e,.8);e.rf=g?{y:.0,nass:g[1],art:g[0],wo:.25}:q?{y:0,nass:1,art:1,wo:.4}:{y:O.m===1?-.17:0,nass:0,art:1,wo:.5};return e}}
+const regnen=(c,dt)=>{for(let n=dt*150;n>0;n--)if(n>1||Math.random()<n)FX.add({x:c[0]+rnd(11),y:rnd(5,8),z:c[2]+rnd(11),vy:-15,vx:-2,c:[.82,.9,1],k:0,s0:.05,s1:.05,asp:11,a0:.55,a1:.4,life:.5,rot:-.13})};
+// ---- Regen über den Landschaften, Glühwürmchen in der Nacht, Vögel am Tag ----
+const Leben={v:[],w:[],
+  step(dt,mode){const c=mode==='hof'?[Hof.cam.x,0,Hof.cam.z]:[0,0,Karte.z-1],k=mode==='hof'?1:S.kap,l=Zeit.l(),q=Zeit.regen(k);const wi=mode==='hof'&&Jahr.z()===3;if(q)wi?weather('snow',c,dt*4):regnen(c,dt);else if(!wi&&l.n>.4&&k!==4&&k!==3&&k!==8&&Math.random()<dt*10)FX.add({x:c[0]+rnd(9),y:rnd(.2,1.5),z:c[2]+rnd(9),vx:rnd(.25),vy:rnd(.16),vz:rnd(.25),c:[.85,1,.4],k:10,s0:.02,s1:.13,a0:1,life:rnd(1.6,3)});else if(!wi&&l.n<.4&&(k===1||k===2)&&Math.random()<dt*1.6){const h=pick([[1,.85,.3],[1,.6,.8],[.6,.8,1],[1,1,1]]);FX.add({x:c[0]+rnd(6),y:rnd(.3,1),z:c[2]+rnd(8),vx:rnd(.6),vy:rnd(.2),vz:rnd(.6),c:h,k:4,s0:.09,s1:.09,a0:1,life:4,vr:rnd(6)})}
+    if(!q&&l.n<.5&&k!==6&&k!==8){this.at=(this.at??2)-dt;if(this.at<0&&this.v.length<9){this.at=rnd(9,18);const s=Math.random()<.5?-1:1,z=c[2]+rnd(7),n=3+(Math.random()*4|0);for(let i=0;i<n;i++)this.v.push({x:s*-15-s*i*.55,z:z+(i%2?1:-1)*i*.42,y:4.2+rnd(.4),s,ph:i,c:k===2||k===5?[1,1,1]:k===3?[.22,.16,.2]:[.3,.32,.42]})}}
+    for(const b of this.v){b.x+=b.s*dt*3.6;b.z-=dt*.5;R.draw(vogelM(),M4.trs(b.x,b.y+Math.sin(R.time*1.3+b.ph)*.15,b.z,b.s>0?1.45:-1.7,.5),[b.ph,1,0,0],[...b.c,.75])}this.v=this.v.filter(b=>Math.abs(b.x)<19)},
+  // Wilde Monster grasen neben dem Weg
+  wild(dt){const k=S.kap,K_=KAP[k],f=kFront();for(let j=0;j<this.N;j++){}const N=K_.bis-K_.von;for(let j=1;j<N;j+=3){const n=nodeJ(j+.5),z0=n[1];if(Math.abs(z0-Karte.z)>13)continue;const key=k+'_'+j;let a=this.w[key];if(!a){const L=LV[K_.von+j],c=L.w[0].find(c=>!KIT[c.k].leg)||L.w[0][0],s=n[0]>0?-1:1;let x=n[0]+s*3.6;for(const d of[3.6,4.2,3,-3.6,-4.2]){const X=n[0]+s*d,h=Karte.H(X,z0);if(h>-.03&&h<.35){x=X;break}x=null}a=this.w[key]={k:c.k,x0:x,z0,x,z:z0,ry:hash(j)*6,wt:1+hash(j,2)*3,w:0}}if(a.x0===null)continue;
+      if(a.wt>0){a.wt-=dt;a.w=Math.max(0,a.w-dt*4);if(a.wt<=0){const b=Math.random()*6.28,X=a.x0+Math.cos(b)*.9,Z=a.z0+Math.sin(b)*1.1,h=Karte.H(X,Z);a.to=h>-.03&&h<.4?[X,Z]:[a.x0,a.z0]}}else{const dx=a.to[0]-a.x,dz=a.to[1]-a.z,d=Math.hypot(dx,dz);if(d<.07)a.wt=2+Math.random()*5;else{const v=Math.min(d,dt*.55);a.x+=dx/d*v;a.z+=dz/d*v;const r=Math.atan2(dx,dz)-a.ry;a.ry+=Math.atan2(Math.sin(r),Math.cos(r))*Math.min(1,dt*5);a.w=Math.min(1,a.w+dt*4)}}
+      zeig('w'+key,a.k,M4.trs(a.x,Math.max(0,Karte.H(a.x,a.z)),a.z,a.ry,.56*wS(a.k)),dt,{w:a.w*.7,sp:.7,fur:G.lod?0:undefined})}}
+};
+const vogelM=()=>MC.vogel||(()=>{const g=new Geo();g.sph(0,0,0,.09,.08,.22,0xffffff);g.sph(0,.03,.2,.06,.06,.07,0xffffff);g.box(0,0,-.26,.1,.02,.16,0xe8e8e8);g.on(BN.WINGL,-.05,.03,0);g.box(-.26,.04,0,.42,.02,.17,0xf4f4f4,[0,.18,0]);g.off();g.on(BN.WINGR,.05,.03,0);g.box(.26,.04,0,.42,.02,.17,0xf4f4f4,[0,-.18,0]);g.off();const m=R.mesh(g);m.ns=1;return MC.vogel=m})();
+{const h0=Hof.update,k0=Karte.update;Hof.update=function(dt,t){h0.call(this,dt,t);Leben.step(dt,'hof')};Karte.update=function(dt,t){k0.call(this,dt,t);Leben.step(dt,'karte');if(!S.schwer)Leben.wild(dt)}}
+// ---- Dichter Bewuchs am Wegrand, eigene Lage, damit nur Nahes gezeichnet wird ----
+const GRUEN={1:{h:'halm',t:[.2,.48,.1,.62],b:['blume',.16],z:['rock',.02]},2:{h:'gras2',t:0,b:['mus',.035],z:['kor',.02]},3:{h:'gras2',t:[.5,.3,.2,.75],b:['lav',.025],z:['rock',.03]},4:{h:'gras2',t:[.7,.85,.95,.85],b:['rock',.02],z:['ice',.012]},5:{h:'halm',t:[.2,.45,.2,.5],b:['blume',.1],z:['rock',.02]},6:{h:'gras2',t:[.46,.38,.86,.9],b:['shroom',.05],z:['rock',.015]},7:{h:'gras2',t:[.92,.74,.42,1],b:['dst',.05],z:['rock',.02]},8:{h:'gras2',t:[.7,.42,.85,1],b:['shroom',.04],z:['krk',.02]},9:{h:'gras2',t:[.62,.6,.35,.9],b:['zrd',.012],z:['rock',.02]},10:{h:'halm',t:[.3,.55,.15,.5],b:['blume',.14],z:['rock',.01]}};
+const gruen=(X,k)=>{const A=GRUEN[k],g=X.sc.gr=new Strecke(),N=KAP[k].bis-KAP[k].von+1,zl=N*5.4+10,n=N*150,kn=Array.from({length:N},(_,i)=>nodeJ(i));g.begin();for(let i=0;i<n;i++){const z=9-hash(i,41)*zl,x=(hash(i,42)+hash(i,43)-1)*8.5+nodeJ(clamp(-z/5.4,0,N))[0]*.55,d=X.dist(x,z);if(d<.92||d>7)continue;const y=X.H(x,z);if(y<-.04||y>2.2||kn.some(q=>Math.hypot(x-q[0],z-q[1])<1.75))continue;const h=hash(i,44),m=h<A.b[1]?A.b[0]:h<A.b[1]+A.z[1]?A.z[0]:A.h,gr=m===A.h;if(!gr&&d<1.25)continue;g.put(gr?nMesh(m):NAT[m]?nMesh(m):pMesh(m),x,y-.02,z,i*2.4,gr?.5+hash(i,45)*.55:m==='blume'?.7+hash(i,45)*.4:.22+hash(i,45)*.32,0,gr?A.t:0)}g.end()};
+Object.defineProperty(Strecke.prototype,'stat',{get(){const o=[...this.ter.stat];this.t.forEach((s,i)=>{const z=20-(i+.5)*13;if(z<Karte.z+14&&z>Karte.z-32)o.push(...s.stat)});if(this.gr&&S.set.q!==1)this.gr.t.forEach((s,i)=>{const z=20-(i+.5)*13;if(z<Karte.z+12&&z>Karte.z-(G.lod?12:22))o.push(...s.stat)});return o}});
+{const w0=Karte.wahl;Karte.wahl=function(n){w0.call(this,n);const X=this.k[S.kap];if(X&&!X.gr){X.gr=1;try{gruen(X,S.kap)}catch(e){console.error(e)}}}}
+// Kampfplatz: mehr Halme und Blüten nah an der Kamera
