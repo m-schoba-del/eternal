@@ -1,6 +1,7 @@
 'use strict';
 // ===== Online-Sicherung: privat unter data/users/<id>/, nur für den Besitzer des Spiels =====
 // aktuell = neuester Stand, tag-JJJJ-MM-TT = letzter Stand dieses Tages (drei Stück), andere = zuletzt ersetzter Stand
+const WTAKT=6e5; // höchstens alle zehn Minuten online sichern, dazu beim Verlassen
 const Wolke={an:-1,db:null,id:null,lauf:0,neu:0,zeit:0,letzt:0,sig:'',streit:null,aus:'',grund:'',
  frist:(p,ms=15000)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n({code:'zeit'}),ms))]),
  doc(n){return this.db.doc(this.ort+'/'+n)},
@@ -21,7 +22,7 @@ const Wolke={an:-1,db:null,id:null,lauf:0,neu:0,zeit:0,letzt:0,sig:'',streit:nul
  async bau(){let l=1;for(const k in S.k)l=Math.max(l,S.k[k].l||1);return{r:Date.now().toString(36)+Math.random().toString(36).slice(2,8),t:Date.now(),k:Math.min(NL,front()),n:Object.keys(S.k).length,l,m:Math.floor(S.res.muenze),d:await packen()}},
  // Beim allerersten Start auf einem Gerät: liegt online schon ein Stand, damit weiterspielen
  async start(){if(!(window.claude&&claude.use))return null;try{return await this.frist((async()=>{if(!await this.auf())return null;const c=await this.lies('aktuell');if(!c)return null;const s=await auspacken(c.d);s.wo={r:c.r,o:[]};this.geholt=c.t;this.letzt=c.t;return s})(),7000)}catch(e){return null}},
- merk(){if(!G.ready||this.an===0||this.streit||this.aus==='nein'||this.aus==='voll')return;this.neu=1;if(this.zeit)return;this.zeit=setTimeout(()=>{this.zeit=0;this.sende()},Math.max(12000,75000-(Date.now()-(this.vers||0))))},
+ merk(){if(!G.ready||this.an===0||this.streit||this.aus==='nein'||this.aus==='voll')return;this.neu=1;if(this.zeit)return;this.zeit=setTimeout(()=>{this.zeit=0;this.sende()},Math.max(12000,WTAKT-(Date.now()-(this.vers||0))))},
  async sende(hart){
   if(this.lauf||this.streit||!G.ready||G.dead)return 0;const sg=this.sigN();if(!hart&&sg===this.sig){this.neu=0;return 0}
   this.lauf=1;this.vers=Date.now();this.bild();let ok=0;
@@ -59,14 +60,14 @@ const seitT=t=>{const m=Math.floor((Date.now()-t)/6e4);return m<1?'gerade eben':
 const karteW=(n,c,a,y)=>`<div class="c wok"><b>${n}</b><p><small>${uhrT(+c.t||0)}<br>${+c.k||0} Kämpfe geschafft, ${+c.n||0} Kreaturen, höchstes Level ${+c.l||1}, ${(+c.m||0).toLocaleString('de-DE')} Münzen</small></p>${B_('Damit weiterspielen',a,(y?'y':'w')+' f')}</div>`;
 {const s0=save;save=function(){s0();Wolke.merk()};save.lokal=s0;
  // Beim Verlassen gleich versuchen, beim Zurückkommen nachholen
- document.addEventListener('visibilitychange',()=>{if(Wolke.an===1&&(Wolke.neu||!document.hidden))Wolke.sende()});
+ document.addEventListener('visibilitychange',()=>{const v=Date.now()-(Wolke.vers||0);if(Wolke.an===1&&(document.hidden?Wolke.neu&&v>6e4:v>WTAKT))Wolke.sende()});
  addEventListener('online',()=>Wolke.an===1&&Wolke.sende());
  setInterval(()=>Wolke.bild(),20000);
  (function los(){if(!G.ready)return setTimeout(los,700);Wolke.auf().then(a=>{if(Wolke.geholt)UI.toast('Dein Online-Stand ist da. Viel Spaß!');if(a)setTimeout(()=>Wolke.sende(1),2500)})})();
  // Text einspielen und Neuanfang: alten Stand vorher beiseitelegen, Kennung behalten
  const e0=ACT.einsp2;ACT.einsp2=async function(){const w=S.wo,v=S,b=Wolke.bau();await e0.call(this);if(S!==v){S.wo=w;const x=await b;save.lokal();if(Wolke.an===1){try{await Wolke.frist(Wolke.doc('andere').set(x),8000)}catch(e){}Wolke.sende(1)}}};
  const r0=ACT.reset2;ACT.reset2=async function(){const w=S.wo;await Wolke.beiseite();r0.call(this);S.wo=w;save();Wolke.sende(1)};
- const m0=Scr.mehr;Scr.mehr=()=>{const r=m0();r.h=r.h.replace(/<div class="c"><b>Spielstand sichern<\/b>[\s\S]*?<\/div><\/div>/,`<div class="c"><b>Spielstand</b><p><small id="wost">${Wolke.text().replace(/[&<>]/g,'')}</small></p><div class="row${Wolke.an===0&&!Wolke.grund?' hide':''}" id="wobt">${B_('Jetzt sichern','wojetzt','y g')}${B_('Ältere Stände','woalt','w g')}</div><p><small>Zusätzlich kannst du deinen Stand als Text aufheben, zum Beispiel in den Notizen.</small></p><div class="row">${B_('Als Text','sich','w g')}${B_('Text einspielen','einsp','w g')}</div></div>`);return r};
+ const m0=Scr.mehr;Scr.mehr=()=>{const r=m0();r.h=r.h.replace(/<div class="c"><b>Spielstand sichern<\/b>[\s\S]*?<\/div><\/div>/,`<div class="c"><b>Spielstand</b><p><small id="wost">${Wolke.text().replace(/[&<>]/g,'')}</small></p><div class="row${Wolke.an===0&&!Wolke.grund?' hide':''}" id="wobt">${B_('Jetzt sichern','wojetzt','y g')}${B_('Ältere Stände','woalt','w g')}</div><p><small>Online gesichert wird alle zehn Minuten und wenn du die App verlässt.</small></p><p><small>Zusätzlich kannst du deinen Stand als Text aufheben, zum Beispiel in den Notizen.</small></p><div class="row">${B_('Als Text','sich','w g')}${B_('Text einspielen','einsp','w g')}</div></div>`);return r};
 }
 // Einen gesicherten Stand übernehmen
 const wolkeNimm=async c=>{let s;try{s=await auspacken(c.d)}catch(e){UI.toast('Dieser Stand lässt sich nicht lesen.');AU.sfx('no');return 0}G.einT='PE0'+btoa(unescape(encodeURIComponent(JSON.stringify(s))));await ACT.einsp2();G.einT=null;return 1};
