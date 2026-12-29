@@ -347,6 +347,32 @@ body.offen #ersp{display:none}.kv .b.sm{padding-inline:14px!important}
 #boot #stp{position:absolute;left:0;right:0;top:calc(var(--sy,38%) + var(--sr,150px) + 26px);margin:0;font:600 25px/1.2 Cardo,Georgia,'Times New Roman',serif;letter-spacing:.045em;color:#ffe3ab;text-shadow:0 0 18px #ff7a1e,0 2px 5px #000;opacity:0;transition:opacity .5s;pointer-events:none}#boot.reif #stp{opacity:1;animation:strf 2s .5s ease-in-out infinite}@keyframes strf{50%{opacity:.6}}
 #stn{opacity:0;transition:opacity .6s;pointer-events:none}#boot.da #stn,#boot.ohne #stn{opacity:1;pointer-events:auto}
 
+/* Ziel im Kampf */
+.zma{position:absolute;left:0;top:0;z-index:5;pointer-events:none;opacity:0;--z:#ff3b28}
+.zma.gut{--z:#5fe04a}.zma.an{opacity:1;animation:zmin .22s ease-out}.cine .zma{opacity:0!important}
+.zma i{position:absolute;width:26%;height:26%;max-width:30px;max-height:30px;border:solid var(--z);border-width:5px 0 0 5px;border-radius:9px 0 0 0;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 2px 2px #000a)}
+.zma i:nth-child(1){left:0;top:0}.zma i:nth-child(2){right:0;top:0;transform:scaleX(-1)}.zma i:nth-child(3){left:0;bottom:0;transform:scaleY(-1)}.zma i:nth-child(4){right:0;bottom:0;transform:scale(-1)}
+.zma u{position:absolute;top:50%;left:-27px;width:26px;height:32px;margin-top:-16px;background:#fff;clip-path:polygon(0 0,100% 50%,0 100%,28% 50%);animation:zmp .5s ease-in-out infinite alternate}
+.zma u::after{content:'';position:absolute;inset:0;background:var(--z);clip-path:polygon(13% 13%,87% 50%,13% 87%,40% 50%)}
+.zma u:nth-child(6){left:auto;right:-27px;animation-name:zmq}.zma.gut u{display:none}
+@keyframes zmp{to{transform:translateX(9px)}}@keyframes zmq{from{transform:scaleX(-1)}to{transform:translateX(-9px) scaleX(-1)}}
+@keyframes zmin{from{opacity:0}}
+.kb .hp{transition:box-shadow .15s}.kb.ziel{z-index:4}.kb.ziel .hp{box-shadow:0 0 0 2px #fff,0 0 0 5px #ff3b28,0 0 12px 5px #ff3b2888}.kb.blass:not(.bo){opacity:.55}
+/* Teamzeichen */
+#kteam svg{position:relative}#kteam .str{display:none}
+#kteam.voll{width:82px;height:90px;top:-12px;right:0;animation:tzp .45s ease-in-out infinite alternate;filter:drop-shadow(0 0 10px #ffb52e)}
+#kteam.voll svg{width:74px;height:74px}#kteam.voll span{font-size:15px;padding:0 11px 2px;box-shadow:0 0 0 2.5px #0d2e2a}
+#kteam.voll .str{display:block;position:absolute;left:-19px;top:-24px;width:120px;height:120px;border-radius:50%;background:repeating-conic-gradient(#ffd75acc 0 12deg,#ffd75a00 12deg 30deg);-webkit-mask:radial-gradient(#000 45%,#0000 70%);mask:radial-gradient(#000 45%,#0000 70%);animation:tzd 5s linear infinite}
+#kteam.voll:not(.an) .str{opacity:.35}
+@keyframes tzp{to{transform:scale(1.1)}}@keyframes tzd{to{transform:rotate(360deg)}}
+.duo i,.duo i:nth-child(2){animation-duration:.8s}
+.duo b{top:62%;font-size:46px;animation:aufi .2s .12s both;z-index:2}
+.duo .emb{position:absolute;left:50%;top:46%;width:150px;height:150px;margin:-75px;z-index:1;animation:tze .78s cubic-bezier(.2,1.5,.4,1) both}
+.duo .emb svg{position:relative;width:100%;height:100%;filter:drop-shadow(0 0 22px #ffb52e) drop-shadow(0 5px 6px #000a)}
+.duo .emb::before{content:'';position:absolute;inset:-46%;border-radius:50%;background:repeating-conic-gradient(#fff3b8 0 9deg,#ffc64a00 9deg 24deg);-webkit-mask:radial-gradient(#000 30%,#0000 68%);mask:radial-gradient(#000 30%,#0000 68%)}
+@keyframes tze{0%{transform:scale(2.6) rotate(-30deg);opacity:0}28%{transform:scale(1);opacity:1}82%{transform:scale(1.06);opacity:1}to{transform:scale(1.7);opacity:0}}
+@media(prefers-reduced-motion:reduce){.zma u,#kteam.voll,#kteam.voll .str{animation:none}.zma u:nth-child(6){transform:scaleX(-1)}}
+
 /* Live-Duell */
 #duu{display:flex;visibility:hidden;width:min(72vw,300px);height:16px;margin:-12px auto 4px;align-items:center;gap:9px;pointer-events:none}
 #duu.weg{display:none}
