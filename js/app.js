@@ -1,6 +1,8 @@
 'use strict';
 // ===== App: Wiederherstellungs-Code, Hinweis zum Home-Bildschirm, neue Versionen, Musik für unterwegs =====
 {const solo=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches,ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+// Wächst das Fenster trotz voller Seitenhöhe nicht mit, zurück zur kurzen Höhe, sonst wäre unten etwas abgeschnitten
+if(ios&&solo){const D=document.documentElement;let n=0;const m=()=>{if(D.classList.contains('kurz')||document.hidden)return;if(D.offsetHeight-innerHeight>8){if(++n>7)D.classList.add('kurz')}else n=0};setInterval(m,400);scrollTo(0,0)}
 const a0=Wolke.auf;Wolke.auf=function(){return this.p_||(this.p_=(async()=>{if(!Feuer.an){this.an=0;this.grund='A1';this.p_=null;this.bild();return 0}this.db=Feuer.db;this.ort=Feuer.ort();this.an=1;this.bild();return 1})())};
 const s0=Wolke.start;Wolke.start=function(){return Feuer.frisch?Promise.resolve(null):s0.call(this)};
 const t0=Wolke.text;Wolke.text=function(){if(!Feuer.an)return'Der Online-Speicher ist noch nicht eingerichtet. Dein Stand liegt auf diesem Gerät.';if(this.aus==='nein')return'Der Online-Speicher nimmt gerade nichts an. Dein Stand liegt weiter auf diesem Gerät.'+(this.grund?' (Hinweis: '+this.grund.trim()+')':'');if(this.aus==='voll')return'Das Tageslimit des Online-Speichers ist erreicht. Dein Stand liegt auf diesem Gerät und wird morgen gesichert.';return t0.call(this)};

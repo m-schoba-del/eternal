@@ -404,3 +404,7 @@ body.offen #ersp{display:none}.kv .b.sm{padding-inline:14px!important}
 #ducod{text-transform:uppercase}
 .ducode{text-align:center;padding:20px 14px}
 .ducode>b{display:block;font-size:44px;line-height:1.2;color:var(--gold);user-select:text;-webkit-user-select:text}
+
+/* Als App auf dem iPhone: iOS macht das Fenster um die Statusleiste zu kurz, solange die Seite selbst nicht bildschirmhoch ist (WebKit 301108) */
+@media (display-mode:standalone),(display-mode:fullscreen){html{background:#0d2e2a}
+@supports (-webkit-touch-callout:none){html:not(.kurz){position:static;inset:auto;height:100vh}html:not(.kurz) body{position:relative;inset:auto;height:100vh;background:#0d2e2a}html.kurz body{background:#0d2e2a}}}

@@ -2,7 +2,7 @@
 // ===== Live-Duell: zwei Handys, drei Teams, wer zwei Kämpfe gewinnt, siegt =====
 // Der Gastgeber (wirt) rechnet den Kampf. Nach jeder Entscheidung schickt er Ereignisse und Stand (p1-0, p1-1 …), der Gast schickt seine Züge (a1-0 …).
 // Kein Eintrag wird je überschrieben, darum gibt es keine Verwechslung, auch wenn das Netz hakt.
-const DUK=1300,DUL=50,DUZ=30,DV=1,DUEL_AB=4;
+const DUK=1395,DUL=50,DUZ=30,DV=1,DUEL_AB=4;
 const DWORT='WOLF FUCHS ADLER TITAN DRACHE EULE LUCHS OTTER RABE HIRSCH FALKE BIBER DACHS IGEL PANTER KRAKE'.split(' ');
 const Du={z:null,wahl:[0,0],
  // ---- Daten ----
