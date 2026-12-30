@@ -98,7 +98,7 @@ function statsOf(c){const K=KIT[c.k],[h,a,d,s]=ROLE[K.r],g=c.g||{},t=c.t||{},p={
   const m=(1+.085*(c.l-1))*(1+.06*(c.star||0));return{hp:Math.round(h*m*(1+.08*(g.panzer||0))*(1+p.hp/100)),atk:Math.round(a*m*(1+.08*(g.kralle||0))*(1+p.atk/100)),def:Math.round((d+c.l*1.2+(g.panzer||0)*3+(t.def||0))*(1+p.def/100)),spd:Math.round((s+(g.feder||0)*3+(c.k%5)*.6)*(1+p.spd/100+(x.spdp||0))*10)/10,crit:.12+(x.crit||0)+p.crit/100,x}}
 let power=c=>{const s=statsOf(c),a=lad(c).reduce((x,q)=>x+lvA(c,q),0);return Math.round((s.hp*.35+s.atk*3+s.def*1.6+s.spd*2)*(1+a*.03)*.4)};
 // Verweis auf eine Attacke: Zahl = eigene, Text = Lehrattacke. Platz 0 ist immer der Grundangriff
-const atkOf=(k,r)=>typeof r==='string'?LE[r]:KIT[k].a[r],lvA=(c,r)=>(typeof r==='string'?(c.le||{})[r]:(c.a||[])[r])||0,PL4=30,plaetze=c=>c.l>=PL4||c.boss?4:3;
+const atkOf=(k,r)=>r==='ult'?ultOf(k):typeof r==='string'?LE[r]:KIT[k].a[r],lvA=(c,r)=>(typeof r==='string'?(c.le||{})[r]:(c.a||[])[r])||0,PL4=30,plaetze=c=>c.boss?4:3;
 const lad=c=>c.s?[0,...c.s].slice(0,plaetze(c)):[0,1,2];
 function abOf(c,r,i=0){const A=atkOf(c.k,r),l=lvA(c,r),U=l>=3?A.u[1]:{};return{...A,...U,r,i,f:1+l*.08}}
 // Talente: vier Zweige mit je zehn Punkten, bei 5 und 10 eine Wahl

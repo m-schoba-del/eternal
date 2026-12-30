@@ -126,7 +126,7 @@ const K8=[
 {n:'Das Metronom',d:'Besiege alle in höchstens 20 eigenen Zügen.',tip:'Resonanz bringt den meisten Schaden. Nutze jeden Nachhall.',w:[[600,606,603]],frist:20,b:1,sp:'Rätsel'},
 {n:'Flüstergalerie',d:'Was du hier sagst, hört jemand am anderen Ende.',tip:'Drei Störer. Beschützer mit Spott halten sie auf.',w:[[609,420],[609,606,489]],ei:1},
 {n:'Duett der Virtuosen',d:'Zwei Geigen, ein Streit.',tip:'Beide zugleich schwächen, dann ausschalten.',w:[[606,603],[606,606,600]]},
-{n:'Die große Treppe',d:'Drei Wellen nach unten. Dort unten atmet etwas.',tip:'Heb dir den Teamangriff für die letzte Welle auf.',w:[[600,609],[603,606],[606,600,603]]},
+{n:'Die große Treppe',d:'Drei Wellen nach unten. Dort unten atmet etwas.',tip:'Heb dir eine Ultimate für die letzte Welle auf.',w:[[600,609],[603,606],[606,600,603]]},
 {n:'Vor dem Vorhang',d:'Das ganze Orchester stellt sich dir in den Weg.',tip:'Zuerst der Heiler, dann der Rest.',w:[[600,603,609],[[606,{boss:1.5,batk:.95}],[600,{boss:1.5,batk:.95}]]],b:1,ei:2},
 {n:'Cantara, die singende Tiefe',d:'Sie hat das Lied der Welt gesungen, seit es die Welt gibt. Jetzt singt sie es rückwärts.',tip:'Ihr Lied entfernt deine guten Effekte. Greif kurz vor dem Echo an.',w:[[600,609,603],[[612,{boss:2.7,batk:.96}],606,600]],b:2,ei:2}];
 const K9=[
